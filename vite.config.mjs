@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
-import htmlPurge from 'vite-plugin-purgecss';
+import purgeCSS from '@fullhuman/postcss-purgecss';
 import stylelint from 'vite-plugin-stylelint';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
     root: 'src',
     build: {
         minify: 'esbuild',
@@ -13,10 +13,18 @@ export default defineConfig({
         hot: true,
         open: true
     },
+    css: {
+        postcss: {
+            // Remove unused CSS from production builds only, matched against
+            // the HTML and JS in src (replaces vite-plugin-purgecss).
+            plugins: command === 'build'
+                ? [purgeCSS({ content: ['./src/**/*.html', './src/**/*.js'] })]
+                : []
+        }
+    },
     plugins: [
-        htmlPurge(),
         stylelint({
             cache: false
         })
     ]
-});
+}));
